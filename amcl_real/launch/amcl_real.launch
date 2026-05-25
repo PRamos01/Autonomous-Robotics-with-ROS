@@ -1,0 +1,42 @@
+<launch>
+  <arg name="map_file" default="/home/f_redondo/map_turtle2.yaml"/>
+  <arg name="open_rviz" default="true"/>
+ 
+  <!-- Use REAL time for real robot -->
+  <param name="use_sim_time" value="false"/>
+ 
+  <!-- Map server -->
+  <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)"/>
+ 
+  <!-- AMCL -->
+  <node pkg="amcl" type="amcl" name="amcl" output="screen">
+	<param name="use_sim_time" value="false"/>
+	<param name="min_particles" value="500"/>
+	<param name="max_particles" value="5000"/>
+    
+	<!-- Laser parameters -->
+	<param name="laser_min_range" value="0.12"/>
+	<param name="laser_max_range" value="10
+	"/>
+	<param name="laser_max_beams" value="15"/>
+	<param name="laser_z_hit" value="0.5"/>
+	<param name="laser_z_rand" value="0.5"/>
+    
+    
+	<!-- Topic remapping -->
+	<remap from="scan" to="/scan"/>
+
+	<!-- Recovery parameters -->
+	<param name="recovery_alpha_slow" value="0.001"/>
+	<param name="recovery_alpha_fast" value="0.1"/>
+    
+	<!-- Frame IDs - CRITICAL: Match your robot's frames -->
+	<param name="odom_frame_id" value="odom"/>
+	<param name="base_frame_id" value="base_footprint"/>
+	<param name="global_frame_id" value="map"/>
+  </node>
+ 
+  <!-- RViz for visualization (ADD THIS SECTION) -->
+	<node if="$(arg open_rviz)" name="rviz" pkg="rviz" type="rviz"
+		args="-d $(find amcl_real)/rviz/amcl_config.rviz"/>
+</launch>
